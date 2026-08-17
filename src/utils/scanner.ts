@@ -80,6 +80,25 @@ export const LEAK_RULES: LeakRule[] = [
     description: 'Hardcoded JSON Web Token detected',
     test: (_key, val) => /^eyJ[A-Za-z0-9_-]+\.eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/.test(val),
   },
+  {
+  name: "Github Personal Access Token",
+  severity: "HIGH",
+  description: "Detects exposed GitHub Personal Access Tokens (classic)",
+  test: (_key, val) => /ghp_[a-zA-Z0-9]{36}/.test(val)
+},
+{
+  name: "OpenAI API Key",
+  severity: "HIGH",
+  description: "Detects exposed OpenAI project API keys",
+  test: (_key, val) => /sk-proj-[a-zA-Z0-9_\-]+/.test(val)
+},
+{
+  name: "Slack Bot Token",
+  severity: "HIGH",
+  description: "Detects exposed Slack Bot user OAuth access tokens",
+  test: (_key, val) => /xoxb-[0-9]{11,13}-[0-9]{11,13}-[a-zA-Z0-9]{24}/.test(val)
+}
+
 ];
 
 /**

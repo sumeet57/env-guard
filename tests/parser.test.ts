@@ -92,6 +92,37 @@ AWS_KEY=AKIA_your_aws_key_here
     const leaks = scanForLeaks(entries, { isExampleFile: true });
     expect(leaks.length).toBe(0);
   });
+
+  it("detects GitHub PATs, OpenAI API keys, and Slack Bot tokens", () => {
+    const mockGithubToken = "ghp_1234567890abcdefghijklmnopqrstuvwxyz";
+    const mockOpenAiKey = "sk-proj-abc123XYZ_456-789";
+    const mockSlackToken = "xoxb-123456789012-123456789012-abcdefghijklmnopqrstuvwx";
+
+    const entries = parseEnvContent(`
+GITHUB_TOKEN=${mockGithubToken}
+OPENAI_KEY=${mockOpenAiKey}
+SLACK_TOKEN=${mockSlackToken}
+    `);
+
+    const leaks = scanForLeaks(entries);
+    expect(leaks.length).toBe(3);
+    expect(leaks.map((l) => l.key)).toEqual([
+      "GITHUB_TOKEN",
+      "OPENAI_KEY",
+      "SLACK_TOKEN",
+    ]);
+  });
+
+  it("minimizes false positives for malformed provider tokens", () => {
+    const entries = parseEnvContent(`
+INVALID_GITHUB=ghp_short
+INVALID_OPENAI=sk-proj-
+INVALID_SLACK=xoxb-123-456-abc
+    `);
+
+    const leaks = scanForLeaks(entries);
+    expect(leaks.length).toBe(0);
+  });
 });
 
 describe('schema generator', () => {
